@@ -30,7 +30,6 @@ def folder(tmp_path: Path) -> Path:
     (tmp_path / "sub dir").mkdir()
     for name in ("plain.csv", "sub dir/with space.txt", " leading", "*starred", "back\\slash"):
         (tmp_path / name).write_text(name, encoding="utf-8")
-    (tmp_path / "two\nlines").write_text("line break in the name", encoding="utf-8")
     return tmp_path
 
 
@@ -41,7 +40,7 @@ def test_sha256sum_accepts_a_list_this_package_wrote(folder: Path) -> None:
     result = sha256sum(folder, "--check", "--strict", SUMS_NAME)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert result.stdout.count(": OK") == 6
+    assert result.stdout.count(": OK") == 5
 
 
 @pytest.mark.integration

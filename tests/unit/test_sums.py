@@ -100,18 +100,26 @@ def test_a_missing_list_is_an_error_not_an_empty_one(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_a_name_with_a_backslash_or_a_line_break_is_escaped_and_reads_back(
-    tmp_path: Path,
-) -> None:
-    sums = {"a\\b": EMPTY_SHA256, "two\nlines": EMPTY_SHA256, "plain": EMPTY_SHA256}
+def test_a_backslash_is_written_as_it_is_and_a_line_break_is_refused(tmp_path: Path) -> None:
     listing = tmp_path / "SHA256SUMS"
 
-    write_sums(listing, sums)
+    write_sums(listing, {"a\\b": EMPTY_SHA256, "plain": EMPTY_SHA256})
 
-    text = listing.read_text(encoding="utf-8")
-    assert f"\\{EMPTY_SHA256}  a\\\\b\n" in text
-    assert f"\\{EMPTY_SHA256}  two\\nlines\n" in text
-    assert read_sums(listing) == sums
+    assert f"{EMPTY_SHA256}  a\\b\n" in listing.read_text(encoding="utf-8")
+    assert read_sums(listing) == {"a\\b": EMPTY_SHA256, "plain": EMPTY_SHA256}
+    with pytest.raises(SumsError, match="line break"):
+        write_sums(listing, {"two\nlines": EMPTY_SHA256})
+    assert read_sums(listing) == {"a\\b": EMPTY_SHA256, "plain": EMPTY_SHA256}
+
+
+@pytest.mark.unit
+def test_a_line_gnu_sha256sum_escaped_is_read(tmp_path: Path) -> None:
+    listing = tmp_path / "SHA256SUMS"
+    listing.write_text(
+        f"\\{EMPTY_SHA256}  a\\\\b\n\\{EMPTY_SHA256}  two\\nlines\n", encoding="utf-8"
+    )
+
+    assert read_sums(listing) == {"a\\b": EMPTY_SHA256, "two\nlines": EMPTY_SHA256}
 
 
 @pytest.mark.unit

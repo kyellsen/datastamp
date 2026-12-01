@@ -7,7 +7,8 @@ package too: `cd <folder> && sha256sum -c SHA256SUMS`.
 Paths are written bare, `tms/a.tsw`, not `./tms/a.tsw`. `sha256sum` reads
 both, but `rclone checksum` compares the names as they stand and matches
 nothing behind a `./`; written bare, a list has two independent checkers.
-Both forms are read.
+Both forms are read. A line GNU `sha256sum` escaped is read as well, but none
+is written: a name with a line break is refused.
 """
 
 import hashlib
@@ -24,8 +25,8 @@ MANIFEST_NAME = "manifest.yaml"
 BESIDE: frozenset[str] = frozenset({SUMS_NAME, MANIFEST_NAME})
 
 _HEX_LENGTH = 64
-# `sha256sum` puts a backslash in front of a line whose name it had to escape.
-_ESCAPES = {"\\": "\\\\", "\n": "\\n", "\r": "\\r"}
+# GNU `sha256sum` puts a backslash in front of a line whose name it escaped.
+# Such a line is read here; none is written (`_line`).
 _UNESCAPES = {"\\": "\\", "n": "\n", "r": "\r"}
 
 
@@ -123,14 +124,22 @@ def read_sums(file: Path) -> dict[str, str]:
 
 
 def _line(name: str, digest: str) -> str:
-    if any(char in name for char in _ESCAPES):
-        escaped = "".join(_ESCAPES.get(char, char) for char in name)
-        return f"\\{digest}  {escaped}\n"
+    # GNU sha256sum would escape such a name and mark the line with a leading
+    # backslash, a form that other checkers (uutils' sha256sum, rclone) do not
+    # read. A list every checker reads is worth more than a file name with a
+    # line break in it, so that name is refused; a backslash needs no escape
+    # as long as the line carries no mark.
+    if "\n" in name or "\r" in name:
+        raise SumsError(f"a file name with a line break cannot be listed: {name!r}")
     return f"{digest}  {name}\n"
 
 
 def write_sums(file: Path, sums: Mapping[str, str]) -> None:
-    """Write {relative path: hex} as a `sha256sum` list, sorted by path."""
+    """Write {relative path: hex} as a `sha256sum` list, sorted by path.
+
+    Raises:
+        SumsError: A name holds a line break; nothing is written then.
+    """
     lines = [_line(name, digest) for name, digest in sorted(sums.items())]
     file.write_text("".join(lines) or "\n", encoding="utf-8")
 
