@@ -8,8 +8,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from datasums import __version__
-from datasums.sums import SUMS_NAME, SumsError, read_sums, state, verify
+from datastamp import __version__
+from datastamp.sums import SUMS_NAME, SumsError, read_sums, state, verify
 
 
 def _verify(folder: Path, names_only: bool) -> int:
@@ -32,8 +32,8 @@ def _verify(folder: Path, names_only: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     """Run one command; return 0 when the folder matches, 1 when it differs, 2 on an error."""
-    parser = argparse.ArgumentParser(prog="datasums", description=__doc__)
-    parser.add_argument("--version", action="version", version=f"datasums {__version__}")
+    parser = argparse.ArgumentParser(prog="datastamp", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"datastamp {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     verify_command = commands.add_parser(
         "verify", help=f"compare a folder with the {SUMS_NAME} at its root"

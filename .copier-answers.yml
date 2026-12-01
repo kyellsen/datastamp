@@ -12,6 +12,6 @@ include_vision_roadmap: true
 include_web: false
 license: none
 project_kind: library
-project_name: datasums
+project_name: datastamp
 python_version: '3.15'
 workspace_location_external: false

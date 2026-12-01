@@ -1,5 +1,5 @@
 [project]
-name = "datasums"
+name = "datastamp"
 version = "0.1.0"
 description = "SHA-256 lists for data folders: record a folder's state and tell whether it still matches"
 authors = [
@@ -13,7 +13,7 @@ requires-python = ">=3.15"
 dependencies = []
 
 [project.scripts]
-datasums = "datasums.cli:main"
+datastamp = "datastamp.cli:main"
 
 [dependency-groups]
 dev = [
@@ -55,7 +55,7 @@ build-backend = "hatchling.build"
 # project (`2022_name`) has its package at src/<name> (copier.yml,
 # python_module_name).
 [tool.hatch.build.targets.wheel]
-packages = ["src/datasums"]
+packages = ["src/datastamp"]
 
 [tool.ruff]
 line-length = 100
@@ -92,7 +92,7 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003"]
 
 # scripts/common.py and scripts/runner.py are siblings of the scripts that
 # import them, not part of the package. Without this they share a section with
-# `datasums` and isort sorts them alphabetically against it, so
+# `datastamp` and isort sorts them alphabetically against it, so
 # the correct import order would depend on the project's name -- and a template
 # cannot ship a file that is already sorted for every possible name.
 [tool.ruff.lint.isort]
@@ -155,7 +155,7 @@ filterwarnings = [
 push = ["unit", "int", "system"]
 
 [tool.coverage.run]
-source = ["src/datasums"]
+source = ["src/datastamp"]
 
 [tool.coverage.report]
 show_missing = true

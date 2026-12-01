@@ -1,4 +1,4 @@
-# datasums
+# datastamp
 
 > SHA-256 lists for data folders: record a folder's state and tell whether it still matches
 
@@ -28,12 +28,12 @@ rclone checksum sha256 <folder>/SHA256SUMS <folder> --combined - --exclude /SHA2
 With this package, which finds the same three things:
 
 ```bash
-datasums verify <folder>           # the content of every listed file
-datasums verify --names <folder>   # the names only: quick, and blind to a changed file
-datasums state <folder>            # the SHA-256 of the list: one value that pins every file
+datastamp verify <folder>           # the content of every listed file
+datastamp verify --names <folder>   # the names only: quick, and blind to a changed file
+datastamp state <folder>            # the SHA-256 of the list: one value that pins every file
 ```
 
-The command comes with the package: `uv run datasums ...` in this repository
+The command comes with the package: `uv run datastamp ...` in this repository
 and in every one that depends on it. Its exit code is 0 when the folder
 matches, 1 when it differs and 2 when it has no list. It never writes: the
 list is kept by whoever decides the folder's state, with `unlisted_sums` and
@@ -45,16 +45,16 @@ list is kept by whoever decides the folder's state, with `unlisted_sums` and
 ```python
 from pathlib import Path
 
-import datasums
+import datastamp
 
 raw = Path("~/data/<project>/data/raw").expanduser()
 
-verdict = datasums.verify(raw, content=False)  # before a run: nothing missing, nothing unlisted
+verdict = datastamp.verify(raw, content=False)  # before a run: nothing missing, nothing unlisted
 if not verdict.ok:
     raise SystemExit(f"{raw} is not the recorded state: {verdict}")
 
-table = datasums.checked(raw, "metadata/tree.csv")  # this one file, content included
-result_was_computed_from = datasums.state(raw)  # write this beside the result
+table = datastamp.checked(raw, "metadata/tree.csv")  # this one file, content included
+result_was_computed_from = datastamp.state(raw)  # write this beside the result
 ```
 
 ## 📦 Use it from another repository
@@ -62,9 +62,9 @@ result_was_computed_from = datasums.state(raw)  # write this beside the result
 ```toml
 # pyproject.toml of the consumer, while developing side by side:
 [tool.uv.sources]
-datasums = { path = "../../packages/datasums", editable = true }
+datastamp = { path = "../../packages/datastamp", editable = true }
 # for a frozen state, pin a tag instead:
-# datasums = { git = "ssh://git@github.com/<owner>/datasums.git", tag = "vX.Y.Z" }
+# datastamp = { git = "ssh://git@github.com/<owner>/datastamp.git", tag = "vX.Y.Z" }
 ```
 
 ## 🚀 Work on it
@@ -79,6 +79,6 @@ just test     # unit + integration
 just ci       # the gate, then every test tier
 ```
 
-- `src/datasums/` — the package: `sums.py` (lists and comparison), `cli.py` (the command)
+- `src/datastamp/` — the package: `sums.py` (lists and comparison), `cli.py` (the command)
 - `tests/` — unit, integration (against the real `sha256sum`), system (the command, end to end)
 - `scripts/` — build and lifecycle scripts, called from the `justfile`

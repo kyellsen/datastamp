@@ -47,7 +47,7 @@ Choices those files do not explain:
 
 | Item | Value |
 |---|---|
-| Package | `src/datasums/` |
+| Package | `src/datastamp/` |
 
 ## 3. Verbs
 
@@ -88,7 +88,7 @@ into `scripts/project_checks.py`, its CI runner setup into `scripts/ci-setup.sh`
 
 | Path | Purpose |
 |---|---|
-| `src/datasums/` | Main Python package |
+| `src/datastamp/` | Main Python package |
 | `tests/` | Test suite (unit / integration / system) |
 | `scripts/` | Build and lifecycle scripts, called from the `justfile` |
 | `docs/development/` | Developer guidelines |

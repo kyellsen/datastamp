@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from datasums import BESIDE, SUMS_NAME, tree_sums, verify, write_sums
+from datastamp import BESIDE, SUMS_NAME, tree_sums, verify, write_sums
 
 RCLONE = shutil.which("rclone")
 

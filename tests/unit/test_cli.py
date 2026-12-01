@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from datasums import SUMS_NAME, __version__, state, tree_sums, write_sums
-from datasums.cli import main
+from datastamp import SUMS_NAME, __version__, state, tree_sums, write_sums
+from datastamp.cli import main
 
 
 @pytest.fixture
@@ -75,4 +75,4 @@ def test_version_names_the_package_and_its_version(capsys: pytest.CaptureFixture
         main(["--version"])
 
     assert stop.value.code == 0
-    assert capsys.readouterr().out == f"datasums {__version__}\n"
+    assert capsys.readouterr().out == f"datastamp {__version__}\n"

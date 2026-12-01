@@ -1,4 +1,4 @@
-# datasums — Vision
+# datastamp — Vision
 
 **Whoever holds a recorded folder can tell, years later and without this
 package, whether it still is what was recorded.**

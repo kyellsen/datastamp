@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from datasums import (
+from datastamp import (
     BESIDE,
     SUMS_NAME,
     SumsError,

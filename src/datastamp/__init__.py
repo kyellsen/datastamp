@@ -3,14 +3,14 @@
 A recorded folder carries a `SHA256SUMS` at its root, in `sha256sum`'s own
 format. A program that reads such a folder asks three things of it:
 
-    import datasums
+    import datastamp
 
-    datasums.verify(folder)             # missing, changed, unlisted
-    datasums.state(folder)              # one value that pins every file
-    datasums.checked(folder, "a.csv")   # the path, after its content matched
+    datastamp.verify(folder)             # missing, changed, unlisted
+    datastamp.state(folder)              # one value that pins every file
+    datastamp.checked(folder, "a.csv")   # the path, after its content matched
 """
 
-from datasums.sums import (
+from datastamp.sums import (
     BESIDE,
     MANIFEST_NAME,
     SUMS_NAME,

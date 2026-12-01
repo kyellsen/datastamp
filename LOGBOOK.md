@@ -1,4 +1,4 @@
-# LOGBOOK — datasums
+# LOGBOOK — datastamp
 
 What belongs here is decided by one question: does it need a date?
 Then it is an incident and belongs here — a rule does not, and belongs in

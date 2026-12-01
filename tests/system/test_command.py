@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-import datasums
+import datastamp
 
 
 def run(*arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "datasums", *arguments], capture_output=True, text=True, check=False
+        [sys.executable, "-m", "datastamp", *arguments], capture_output=True, text=True, check=False
     )
 
 
@@ -19,7 +19,9 @@ def run(*arguments: str) -> subprocess.CompletedProcess[str]:
 def test_a_fresh_interpreter_verifies_a_recorded_folder(tmp_path: Path) -> None:
     (tmp_path / "raw").mkdir()
     (tmp_path / "raw" / "a.csv").write_text("a", encoding="utf-8")
-    datasums.write_sums(tmp_path / "raw" / datasums.SUMS_NAME, datasums.tree_sums(tmp_path / "raw"))
+    datastamp.write_sums(
+        tmp_path / "raw" / datastamp.SUMS_NAME, datastamp.tree_sums(tmp_path / "raw")
+    )
 
     matching = run("verify", str(tmp_path / "raw"))
     named = run("state", str(tmp_path / "raw"))
@@ -27,7 +29,7 @@ def test_a_fresh_interpreter_verifies_a_recorded_folder(tmp_path: Path) -> None:
     differing = run("verify", str(tmp_path / "raw"))
 
     assert matching.returncode == 0, matching.stderr
-    assert named.stdout.strip() == datasums.state(tmp_path / "raw")
+    assert named.stdout.strip() == datastamp.state(tmp_path / "raw")
     assert differing.returncode == 1
     assert "changed  a.csv" in differing.stdout
 
@@ -38,4 +40,4 @@ def test_the_version_is_the_one_the_install_task_compares() -> None:
     result = run("--version")
 
     assert result.returncode == 0
-    assert datasums.__version__ in result.stdout
+    assert datastamp.__version__ in result.stdout

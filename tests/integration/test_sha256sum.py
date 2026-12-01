@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from datasums import SUMS_NAME, read_sums, tree_sums, verify, write_sums
+from datastamp import SUMS_NAME, read_sums, tree_sums, verify, write_sums
 
 SHA256SUM = shutil.which("sha256sum")
 
