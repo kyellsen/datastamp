@@ -17,7 +17,15 @@ Without this package, with what every Linux ships:
 cd <folder> && sha256sum -c SHA256SUMS
 ```
 
-With it, which also finds a file the list does not name:
+`rclone` reads the same list and, unlike `sha256sum`, also names a file the
+list does not know. That is why paths are written bare, without `./`: rclone
+matches nothing behind one.
+
+```bash
+rclone checksum sha256 <folder>/SHA256SUMS <folder> --combined - --exclude /SHA256SUMS --exclude /manifest.yaml
+```
+
+With this package, which finds the same three things:
 
 ```bash
 datasums verify <folder>           # the content of every listed file

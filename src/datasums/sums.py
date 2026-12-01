@@ -3,6 +3,11 @@
 A list is a text file in `sha256sum`'s own format, one line per file, the
 paths relative to the folder it describes. So a list is checked without this
 package too: `cd <folder> && sha256sum -c SHA256SUMS`.
+
+Paths are written bare, `tms/a.tsw`, not `./tms/a.tsw`. `sha256sum` reads
+both, but `rclone checksum` compares the names as they stand and matches
+nothing behind a `./`; written bare, a list has two independent checkers.
+Both forms are read.
 """
 
 import hashlib
@@ -120,8 +125,8 @@ def read_sums(file: Path) -> dict[str, str]:
 def _line(name: str, digest: str) -> str:
     if any(char in name for char in _ESCAPES):
         escaped = "".join(_ESCAPES.get(char, char) for char in name)
-        return f"\\{digest}  ./{escaped}\n"
-    return f"{digest}  ./{name}\n"
+        return f"\\{digest}  {escaped}\n"
+    return f"{digest}  {name}\n"
 
 
 def write_sums(file: Path, sums: Mapping[str, str]) -> None:

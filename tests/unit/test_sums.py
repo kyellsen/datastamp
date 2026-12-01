@@ -44,7 +44,7 @@ def test_a_written_list_reads_back_and_is_sha256sum_format(tmp_path: Path) -> No
     write_sums(listing, sums)
 
     assert read_sums(listing) == sums
-    assert f"{EMPTY_SHA256}  ./v1/b.csv" in listing.read_text(encoding="utf-8").splitlines()
+    assert f"{EMPTY_SHA256}  v1/b.csv" in listing.read_text(encoding="utf-8").splitlines()
 
 
 @pytest.mark.unit
@@ -54,7 +54,7 @@ def test_a_list_is_sorted_by_path_whatever_order_it_was_given_in(tmp_path: Path)
     write_sums(listing, {"b": EMPTY_SHA256, "a/z": EMPTY_SHA256, "a-b": EMPTY_SHA256})
 
     names = [line.split("  ", 1)[1] for line in listing.read_text(encoding="utf-8").splitlines()]
-    assert names == ["./a-b", "./a/z", "./b"]
+    assert names == ["a-b", "a/z", "b"]
 
 
 @pytest.mark.unit
@@ -109,8 +109,8 @@ def test_a_name_with_a_backslash_or_a_line_break_is_escaped_and_reads_back(
     write_sums(listing, sums)
 
     text = listing.read_text(encoding="utf-8")
-    assert f"\\{EMPTY_SHA256}  ./a\\\\b\n" in text
-    assert f"\\{EMPTY_SHA256}  ./two\\nlines\n" in text
+    assert f"\\{EMPTY_SHA256}  a\\\\b\n" in text
+    assert f"\\{EMPTY_SHA256}  two\\nlines\n" in text
     assert read_sums(listing) == sums
 
 
@@ -233,3 +233,14 @@ def test_checked_hands_out_a_path_only_after_its_content_matched(tmp_path: Path)
         checked(tmp_path, "gone.csv")
     with pytest.raises(SumsError, match="not in"):
         checked(tmp_path, "new.csv")
+
+
+@pytest.mark.unit
+def test_paths_are_written_bare_and_a_list_with_dot_slash_still_reads(tmp_path: Path) -> None:
+    listing = tmp_path / "SHA256SUMS"
+
+    write_sums(listing, {"sub/a.csv": EMPTY_SHA256})
+
+    assert listing.read_text(encoding="utf-8") == f"{EMPTY_SHA256}  sub/a.csv\n"
+    listing.write_text(f"{EMPTY_SHA256}  ./sub/a.csv\n", encoding="utf-8")
+    assert read_sums(listing) == {"sub/a.csv": EMPTY_SHA256}
