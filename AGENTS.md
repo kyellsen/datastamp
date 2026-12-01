@@ -12,22 +12,36 @@ this line to `execute` once atomic commits should be carried out without review.
 
 ## 1. What this project is
 
-SHA-256 lists for data folders: the list at a recorded folder's root
-(`SHA256SUMS`), the comparison of a folder with it, and a read-only command.
-Every repository that reads recorded data may import it; the why is in
-[VISION.md](VISION.md).
+Two parts in one package. The core: the list at a stamped folder's root
+(`SHA256SUMS`), the comparison of a folder with it, and two read-only
+commands; every repository that reads recorded data may import it. The
+catalogue commands, `src/datastamp/catalogue/`: what keeps a catalogue of such
+folders, behind the extra `catalogue`. The why is in [VISION.md](VISION.md).
 
-- **No dependency, ever.** `dependencies` in `pyproject.toml` stays empty.
-  **Why:** whatever this package needed would become a dependency of every
+- **The core has no dependency, ever.** `dependencies` in `pyproject.toml`
+  stays empty, and nothing outside `datastamp.catalogue` imports from it or
+  from pydantic, PyYAML or dotenv; `tests/system/test_core_stands_alone.py`
+  holds that.
+  **Why:** whatever the core needed would become a dependency of every
   repository that reads data.
+- **Nothing here knows a house.** No path, machine name, remote or dataset of
+  a particular catalogue is in the code or its messages; a catalogue says
+  those in its `datastamp.toml`, its `.env` and its own documents.
+  **Why:** the tool is for whoever keeps data; the catalogue is one person's.
+- **Shared code knows no dataset and no source.** What differs per source is
+  a loader: a module in `catalogue/loaders/` when several datasets share the
+  source, a `loader.py` beside the manifest, in the catalogue, when one does.
+  **Why:** a branch per source in the shared path makes every new dataset a
+  change to all of them.
+- **No test touches the network or a real data root** below the system tier;
+  the download and the transfer are passed in and faked.
 - **Whatever `write_sums` writes must pass `sha256sum --check --strict`, and
   whatever `sha256sum` writes must read back.** A change to the format code
   changes `tests/integration/test_sha256sum.py` with it.
   **Why:** a recorded folder has to be checkable without this package, by
   someone who has only the folder.
-- **The command never writes a list.** It has `verify` and `state`; recording
-  is the library's `unlisted_sums` and `write_sums`, called by whoever keeps
-  the list.
+- **`datastamp verify` and `datastamp state` never write a list.** Recording
+  is `datastamp catalogue record`, where the list is kept.
   **Why:** a reader that could write would let a folder's list run ahead of
   the place its state is decided in.
 - **Recording never touches an existing line.** `unlisted_sums` hashes only

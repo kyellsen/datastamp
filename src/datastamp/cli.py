@@ -1,7 +1,8 @@
 """The command line: compare a folder with the list at its root, or name its state.
 
-Read-only on purpose. Which files a list names is decided where the list is
-kept, not by whoever reads the folder.
+`verify` and `state` are read-only on purpose: which files a list names is
+decided where the list is kept, not by whoever reads the folder. Keeping the
+lists is `datastamp catalogue ...`, which needs the extra `catalogue`.
 """
 
 import argparse
@@ -30,8 +31,30 @@ def _verify(folder: Path, names_only: bool) -> int:
     return 1
 
 
+CATALOGUE = "catalogue"
+
+
+def _catalogue(argv: list[str]) -> int:
+    """Hand the rest of the line to the catalogue commands, if the extra is installed."""
+    try:
+        from datastamp.catalogue.cli import main as catalogue_main
+    except ModuleNotFoundError as error:
+        print(
+            f"error: the catalogue commands need the extra: datastamp[catalogue] ({error.name} "
+            "is not installed)",
+            file=sys.stderr,
+        )
+        return 2
+    return catalogue_main(argv)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run one command; return 0 when the folder matches, 1 when it differs, 2 on an error."""
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == [CATALOGUE]:
+        # Dispatched before parsing: the catalogue commands bring their own
+        # parser and their own dependencies, which the core must not import.
+        return _catalogue(argv[1:])
     parser = argparse.ArgumentParser(prog="datastamp", description=__doc__)
     parser.add_argument("--version", action="version", version=f"datastamp {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -46,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
     state_command = commands.add_parser(
         "state",
         help=f"print the SHA-256 of a folder's {SUMS_NAME}, the value that pins every file",
+    )
+    commands.add_parser(
+        CATALOGUE,
+        help="keep a catalogue: list, fetch, pull, verify, record, place, index (extra `catalogue`)",
+        add_help=False,
     )
     for command in (verify_command, state_command):
         command.add_argument(

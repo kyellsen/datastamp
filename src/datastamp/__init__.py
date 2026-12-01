@@ -1,4 +1,4 @@
-"""SHA-256 lists for data folders: record a folder's state and tell whether it still matches.
+"""Stamp a data folder with the SHA-256 of every file and tell whether it still matches.
 
 A recorded folder carries a `SHA256SUMS` at its root, in `sha256sum`'s own
 format. A program that reads such a folder asks three things of it:

@@ -29,8 +29,15 @@ file, in a format older and more widespread than any tool written for it.
   new file gets a new line. A folder may grow, it does not change.
 - **One value pins a folder.** The SHA-256 of the list names every file in it,
   so a result that carries this value says exactly which data it came from.
-- **Readers read.** The command compares and reports. Which files a list names
-  is decided where the list is kept.
+- **Readers read.** `verify` and `state` compare and report. Which files a
+  list names is decided where the list is kept.
+- **The tool and the catalogue are two things.** The tool is this package,
+  for anyone. A catalogue is a directory of entries, in Git, one person's or
+  one group's, and private if they wish; the tool finds it by its
+  `datastamp.toml` and knows nothing else about it.
+- **The entry in Git, the bytes outside, a copy beside them.** A dataset's
+  folder carries a copy of its entry, so it explains and proves itself where
+  the catalogue is not at hand.
 
 ---
 

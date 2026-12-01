@@ -1,22 +1,36 @@
 [project]
 name = "datastamp"
 version = "0.1.0"
-description = "SHA-256 lists for data folders: record a folder's state and tell whether it still matches"
+description = "Stamp a data folder with the SHA-256 of every file, tell whether it still matches, and keep a catalogue of such folders"
 authors = [
     { name = "Kyell Jensen", email = "" }
 ]
 requires-python = ">=3.15"
 # None, and it stays that way: every repository that reads a recorded folder
 # imports this package, so whatever it depended on would become a dependency
-# of all of them. The template's data-science defaults (polars, pydantic,
-# dotenv) are gone; hashing and the list format need the standard library only.
+# of all of them. Hashing and the list format need the standard library only.
 dependencies = []
+
+# Keeping a catalogue of such folders -- manifests, fetching, recording --
+# is the one part with dependencies, and only who keeps a catalogue installs
+# it: `datastamp[catalogue]`. Importing `datastamp` never imports them
+# (tests/system/test_core_stands_alone.py).
+[project.optional-dependencies]
+catalogue = [
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+]
 
 [project.scripts]
 datastamp = "datastamp.cli:main"
 
 [dependency-groups]
 dev = [
+    # The extra `catalogue`, so that its tests run here.
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
     # Pinned to a minor range on purpose: `ruff format` output changes between
     # minor releases, and this template ships pre-formatted files. An open upper
     # bound would turn every generated project red on the next ruff release.
