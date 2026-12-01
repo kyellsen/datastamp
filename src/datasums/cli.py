@@ -1,0 +1,63 @@
+"""The command line: compare a folder with the list at its root, or name its state.
+
+Read-only on purpose. Which files a list names is decided where the list is
+kept, not by whoever reads the folder.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+from datasums import __version__
+from datasums.sums import SUMS_NAME, SumsError, read_sums, state, verify
+
+
+def _verify(folder: Path, names_only: bool) -> int:
+    verdict = verify(folder, content=not names_only)
+    count = len(read_sums(folder / SUMS_NAME))
+    depth = "names only" if names_only else "content"
+    if verdict.ok:
+        print(f"ok       {folder}  ({count} files, {depth})")
+        return 0
+    print(f"DIFFERS  {folder}  ({count} files listed, {depth})")
+    for label, names in (
+        ("missing", verdict.missing),
+        ("changed", verdict.changed),
+        ("unlisted", verdict.unlisted),
+    ):
+        for name in names:
+            print(f"  {label:<8} {name}")
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run one command; return 0 when the folder matches, 1 when it differs, 2 on an error."""
+    parser = argparse.ArgumentParser(prog="datasums", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"datasums {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True)
+    verify_command = commands.add_parser(
+        "verify", help=f"compare a folder with the {SUMS_NAME} at its root"
+    )
+    verify_command.add_argument(
+        "--names",
+        action="store_true",
+        help="compare the file names only and hash nothing: quick, and blind to a changed file",
+    )
+    state_command = commands.add_parser(
+        "state",
+        help=f"print the SHA-256 of a folder's {SUMS_NAME}, the value that pins every file",
+    )
+    for command in (verify_command, state_command):
+        command.add_argument(
+            "folder", nargs="?", type=Path, default=Path(), help="the folder; default: this one"
+        )
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == "state":
+            print(state(args.folder))
+            return 0
+        return _verify(args.folder, args.names)
+    except SumsError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
