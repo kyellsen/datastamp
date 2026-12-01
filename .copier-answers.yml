@@ -10,7 +10,7 @@ include_rust: false
 include_typst: false
 include_vision_roadmap: true
 include_web: false
-license: none
+license: MIT
 project_kind: library
 project_name: datastamp
 python_version: '3.15'

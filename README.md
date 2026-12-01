@@ -2,7 +2,7 @@
 
 > Stamp a data folder with the SHA-256 of every file, tell whether it still matches, and keep a catalogue of such folders
 
-**Author:** Kyell Jensen ()
+**Author:** Kyell Jensen · **Licence:** MIT
 
 A stamped folder carries a `SHA256SUMS` at its root: one line per file, in
 `sha256sum`'s own format. `datastamp` has two parts:
@@ -65,10 +65,10 @@ A catalogue is a directory, usually a Git repository of its own, marked by a
 `datastamp.toml` at its root:
 
 ```toml
-name = "~/catalogue"     # how a placed copy names this catalogue
+name = "~/catalogue"               # how a placed copy names this catalogue
 entries = "catalogue"              # the folder of <REPOSITORY>/<DATASET>/ entries
 data_root = "~/datasets"           # where a dataset's folder lies by default
-mirror = "remote:/datasets"     # the rclone path `pull` copies from
+mirror = "remote:/datasets"        # the rclone path `pull` copies from
 data_root_readme = "catalogue/DATA_ROOT.md"
 ```
 
@@ -106,7 +106,7 @@ dependencies = ["datastamp"]              # or "datastamp[catalogue]" for a cata
 [tool.uv.sources]
 datastamp = { path = "../../packages/datastamp", editable = true }
 # for a frozen state, pin a tag instead:
-# datastamp = { git = "ssh://git@github.com/kyellsen/datastamp.git", tag = "vX.Y.Z" }
+# datastamp = { git = "https://github.com/kyellsen/datastamp.git", tag = "vX.Y.Z" }
 ```
 
 ## 🚀 Work on it

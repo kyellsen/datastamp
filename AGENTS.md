@@ -24,6 +24,12 @@ folders, behind the extra `catalogue`. The why is in [VISION.md](VISION.md).
   holds that.
   **Why:** whatever the core needed would become a dependency of every
   repository that reads data.
+- **The repository is public, and commits here carry GitHub's noreply
+  address.** `git config user.email <id>+<login>@users.noreply.github.com` in
+  every clone; `pyproject.toml` names the author without an address. The
+  gate's "Public Identity" stage holds both.
+  **Why:** an address in a commit or a file of a public repository is
+  published for good; the first history of this one was rewritten for that.
 - **Nothing here knows a house.** No path, machine name, remote or dataset of
   a particular catalogue is in the code or its messages; a catalogue says
   those in its `datastamp.toml`, its `.env` and its own documents.

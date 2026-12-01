@@ -5,10 +5,10 @@ is marked by `.git`: a command finds the one that holds the directory it runs
 in. The file holds what is the same on every machine, in Git; a `.env` beside
 it holds what one machine does differently.
 
-    name = "~/catalogue"     # how a placed copy names this catalogue
+    name = "~/catalogue"               # how a placed copy names this catalogue
     entries = "catalogue"              # the folder of <REPOSITORY>/<DATASET>/
     data_root = "~/datasets"           # where a dataset's folder lies by default
-    mirror = "remote:/datasets"     # the rclone path `pull` copies from
+    mirror = "remote:/datasets"        # the rclone path `pull` copies from
     data_root_readme = "catalogue/DATA_ROOT.md"   # placed at the data root
 
 Every key but `data_root` is optional.

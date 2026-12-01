@@ -36,7 +36,7 @@ def test_a_fresh_interpreter_verifies_a_recorded_folder(tmp_path: Path) -> None:
 
 @pytest.mark.system
 def test_the_version_is_the_one_the_install_task_compares() -> None:
-    """`shell_scripts` in the machine's provisioning reinstalls when `--version` lacks pyproject's version."""
+    """An installer that compares `--version` with pyproject's version finds it there."""
     result = run("--version")
 
     assert result.returncode == 0

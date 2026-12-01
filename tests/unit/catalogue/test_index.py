@@ -77,7 +77,7 @@ def test_a_kept_dataset_is_listed_with_its_folder_and_what_the_folder_holds(
     dataset = make_dataset(
         catalogue / "OWN" / "ALPHA",
         name="A field test",
-        repository="Kyell Jensen",
+        repository="A. Researcher",
         licence="unpublished",
         loader=None,
         versions=[],
@@ -91,7 +91,7 @@ def test_a_kept_dataset_is_listed_with_its_folder_and_what_the_folder_holds(
     index = render([dataset])
 
     assert "| [OWN/ALPHA](#ownalpha) | A field test | — | — | unpublished |" in index
-    assert "- Kept as recorded, nothing to fetch; from Kyell Jensen" in index
+    assert "- Kept as recorded, nothing to fetch; from A. Researcher" in index
     assert "- Folder: `~/data/project/data/raw`" in index
     assert "- Loader:" not in index
     assert index.index("| `tms` | what the sensors \\| wrote |") < index.index("| `metadata` |")

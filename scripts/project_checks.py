@@ -29,10 +29,42 @@ Names check.py reads, every one optional:
 Both dicts may name a template stage too.
 """
 
+import subprocess
+import sys
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
-STAGES: list[tuple[str, Callable[[], int | None]]] = []
+from common import PROJECT_ROOT
+
+NOREPLY = "@users.noreply.github.com"
+
+
+def check_public_identity() -> None:
+    """This repository is public: no private address in its metadata or its next commit."""
+    project = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    with_address = [author for author in project["project"].get("authors", []) if "email" in author]
+    if with_address:
+        print("pyproject.toml names an author with an e-mail address; name the author only")
+        sys.exit(1)
+    identity = subprocess.run(
+        ["git", "config", "user.email"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    # No identity at all is a runner that never commits; a commit made there
+    # would fail on its own.
+    if identity and not identity.endswith(NOREPLY):
+        print("this clone would commit under a private address; set GitHub's noreply one:")
+        print(f"  git config user.email <id>+<login>{NOREPLY}")
+        sys.exit(1)
+
+
+STAGES: list[tuple[str, Callable[[], int | None]]] = [
+    ("Public Identity", check_public_identity),
+]
 STAGE_GROUPS: dict[str, str] = {}
 STAGE_INPUTS: dict[str, list[str]] = {}
 TYPE_TARGETS: list[Path] = []
