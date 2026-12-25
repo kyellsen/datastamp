@@ -12,7 +12,7 @@ Two kinds, one interface (`base.Loader`):
 import importlib.util
 from pathlib import Path
 
-from datastamp.catalogue.loaders import dataverse, eidc, opendata_sh, zenodo
+from datastamp.catalogue.loaders import dataverse, eidc, file_list, opendata_sh, zenodo
 from datastamp.catalogue.loaders.base import Loader
 from datastamp.catalogue.manifest import CatalogueError, Dataset
 
@@ -22,6 +22,7 @@ LOCAL_MODULE = "loader.py"
 BUILTIN: dict[str, Loader] = {
     "dataverse": dataverse.LOADER,
     "eidc": eidc.LOADER,
+    "file_list": file_list.LOADER,
     "opendata_sh": opendata_sh.LOADER,
     "zenodo": zenodo.LOADER,
 }

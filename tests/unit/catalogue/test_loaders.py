@@ -9,6 +9,7 @@ from datastamp.catalogue.loaders import resolve
 from datastamp.catalogue.loaders.base import Download, RemoteFile
 from datastamp.catalogue.loaders.dataverse import DataverseLoader
 from datastamp.catalogue.loaders.eidc import EidcLoader
+from datastamp.catalogue.loaders.file_list import SavedFileListLoader
 from datastamp.catalogue.loaders.opendata_sh import OpenDataShLoader
 from datastamp.catalogue.loaders.zenodo import ZenodoLoader
 from datastamp.catalogue.manifest import CatalogueError, Dataset
@@ -302,3 +303,54 @@ def test_opendata_sh_never_fills_a_version_the_portal_no_longer_serves(
     (root / "2023" / "alpha.shp").write_text("kept", encoding="utf-8")
     OpenDataShLoader().fetch(dataset, kept, root / "2023", fake_download)
     assert (root / "2023" / "alpha.shp").read_text(encoding="utf-8") == "kept"
+
+
+def file_list_dataset(make_dataset: MakeDataset, directory: Path, names: list[str]) -> Dataset:
+    """A dataset with the file_list loader whose one version names the given files."""
+    dataset = make_dataset(
+        directory,
+        loader="file_list",
+        versions=[
+            {
+                "dir": "2026-12-01",
+                "version": "as served on 2026-12-01",
+                "obtained": "2026-12-01",
+                "record": "files.json",
+                "files": [{"file": name, "bytes": 3} for name in names],
+            }
+        ],
+    )
+    listed = [
+        {"file": "2005/report.pdf", "url": "https://office.example/r05.pdf", "bytes": 3},
+        {"file": "2009/table.xlsx", "url": "https://office.example/t09"},
+        {"file": "other.pdf", "url": "https://office.example/other.pdf", "bytes": 9},
+    ]
+    (directory / "files.json").write_text(json.dumps({"files": listed}), encoding="utf-8")
+    return dataset
+
+
+@pytest.mark.unit
+def test_file_list_asks_for_the_files_the_version_names_at_the_recorded_addresses(
+    catalogue: Path, make_dataset: MakeDataset
+) -> None:
+    dataset = file_list_dataset(
+        make_dataset, catalogue / "OFFICE" / "ALPHA", ["2005/report.pdf", "2009/table.xlsx"]
+    )
+
+    files = SavedFileListLoader().files(dataset, dataset.live_versions[0])
+
+    assert files == [
+        RemoteFile("2005/report.pdf", "https://office.example/r05.pdf", 3),
+        RemoteFile("2009/table.xlsx", "https://office.example/t09", None),
+    ]
+    assert isinstance(resolve(dataset), SavedFileListLoader)
+
+
+@pytest.mark.unit
+def test_file_list_refuses_a_file_the_record_has_no_address_for(
+    catalogue: Path, make_dataset: MakeDataset
+) -> None:
+    dataset = file_list_dataset(make_dataset, catalogue / "OFFICE" / "ALPHA", ["2013/lost.pdf"])
+
+    with pytest.raises(CatalogueError, match=r"no address for 2013/lost\.pdf"):
+        SavedFileListLoader().files(dataset, dataset.live_versions[0])
